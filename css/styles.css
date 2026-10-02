@@ -736,6 +736,211 @@ h2 {
 }
 
 /* ===================================
+   Book Pages
+   =================================== */
+.book-page {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: calc(var(--header-h) + 40px) 24px 60px;
+}
+
+.book-page-header {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.book-page-header a {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.book-page-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 32px;
+  display: flex;
+  gap: 32px;
+}
+
+.book-page-cover img {
+  width: 200px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.book-page-info {
+  flex: 1;
+}
+
+.book-page-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.book-page-author {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.book-page-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.book-page-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.book-page-rating {
+  color: #D4A017;
+}
+
+.book-page-genre {
+  display: inline-block;
+  background: var(--bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.book-page-desc {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+
+.book-page-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.book-page-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.book-page-links a:first-child {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+}
+
+.book-page-links a:first-child:hover {
+  background: var(--btn-hover);
+  transform: translateY(-1px);
+}
+
+.book-page-links a:last-child {
+  background: none;
+  border: 1px solid var(--card-border);
+  color: var(--text);
+}
+
+.book-page-links a:last-child:hover {
+  border-color: var(--text);
+  transform: translateY(-1px);
+}
+
+.book-page-cta {
+  text-align: center;
+  margin-top: 40px;
+  padding: 32px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+}
+
+.book-page-cta h2 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.book-page-cta p {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.book-page-cta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: 12px 28px;
+  text-decoration: none;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.book-page-cta a:hover {
+  background: var(--btn-hover);
+  transform: translateY(-1px);
+}
+
+.book-page-signup {
+  text-align: center;
+  margin-top: 32px;
+}
+
+.book-page-signup h3 {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.book-page-signup p.signup-tagline {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.book-page-signup .signup-form {
+  margin: 0 auto;
+}
+
+/* ===================================
    Responsive
    =================================== */
 @media (max-width: 768px) {
@@ -845,5 +1050,32 @@ h2 {
 
   .signup-btn {
     width: 100%;
+  }
+
+  .book-page {
+    padding: calc(var(--header-h) + 24px) 16px 40px;
+  }
+
+  .book-page-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px 16px;
+  }
+
+  .book-page-cover img {
+    width: 160px;
+  }
+
+  .book-page-meta {
+    justify-content: center;
+  }
+
+  .book-page-links {
+    justify-content: center;
+  }
+
+  .book-page-title {
+    font-size: 1.5rem;
   }
 }
