@@ -147,6 +147,8 @@
             <div class="result-details">
               <h2 id="simple-result-title"></h2>
               <p class="result-author" id="simple-result-author"></p>
+              <ul class="result-facts" id="simple-result-facts"></ul>
+              <p class="result-note" id="simple-result-note"></p>
               <p class="result-rating" id="simple-result-rating"></p>
               <span class="maturity-badge loading" id="simple-result-maturity">Checking maturity...</span>
               <p class="result-description" id="simple-result-description"></p>
@@ -173,7 +175,7 @@
       <section id="step-simple-no-match" class="step">
         <div class="step-content welcome-content">
           <h2 class="page-heading">No match found</h2>
-          <p class="tagline">We couldn't find a book matching your criteria. Try a different combination!</p>
+          <p class="tagline" id="simple-no-match-text"></p>
           <button class="btn-primary" id="btn-simple-no-match-restart">Start Over</button>
         </div>
       </section>
@@ -273,6 +275,8 @@
             <div class="result-details">
               <h2 id="result-title"></h2>
               <p class="result-author" id="result-author"></p>
+              <ul class="result-facts" id="result-facts"></ul>
+              <p class="result-note" id="result-note"></p>
               <p class="result-rating" id="result-rating"></p>
               <span class="maturity-badge loading" id="result-maturity">Checking maturity...</span>
               <p class="result-description" id="result-description"></p>
@@ -299,7 +303,7 @@
       <section id="step-no-match" class="step">
         <div class="step-content welcome-content">
           <h2 class="page-heading">No match found</h2>
-          <p class="tagline">We couldn't find a book matching all your criteria. Try a different combination!</p>
+          <p class="tagline" id="no-match-text"></p>
           <button class="btn-primary" id="btn-no-match-restart">Start Over</button>
         </div>
       </section>
@@ -356,14 +360,16 @@
         <h2 class="page-heading">Contact Us</h2>
         <p class="tagline">Feedback or comments? We'd love to hear from you.</p>
         <a href="mailto:teambookbrew@gmail.com" class="contact-email">teambookbrew@gmail.com</a>
+        <p class="data-credit">Book data adapted from <a href="https://github.com/zygmuntz/goodbooks-10k" target="_blank" rel="noopener noreferrer">goodbooks-10k</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)</p>
       </div>
     </div>
 
   </main>
 
   <script src="js/config.js"></script>
-  <script src="js/simple-books.js"></script>
   <script src="js/books.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/matcher.js"></script>
   <script src="js/app.js"></script>
   <script src="js/simple.js"></script>
   <script src="js/track.js"></script>

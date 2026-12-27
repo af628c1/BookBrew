@@ -15,6 +15,13 @@ const SIMPLE_GENRES = [
   { id: "self-help", label: "Self-Help", subtitle: "Growth & knowledge" }
 ];
 
+// Options above whose catalog genres have another name
+const SIMPLE_GENRE_MATCHES = {
+  "literary-fiction": ["fiction"],
+  "historical": ["historical-fiction"],
+  "self-help": ["self-help", "knowledge"]
+};
+
 // ===================================
 // State
 // ===================================
@@ -134,156 +141,32 @@ function simpleSelectOption(category, value) {
 }
 
 // ===================================
-// Book Matching
+// Display Result
 // ===================================
 async function simpleFindAndShowBook() {
-  $("#simple-loading-overlay").classList.remove("hidden");
+  const picks = {
+    genres: SIMPLE_GENRE_MATCHES[simpleState.genre] || [simpleState.genre],
+    genreLabel: labelFor(SIMPLE_GENRES, simpleState.genre),
+    theme: simpleState.theme,
+    mood: simpleState.mood,
+    length: simpleState.length
+  };
 
-  const seenKeys = new Set(simpleState.seenBookIds);
-
-  // Progressive relaxation filters
-  const filters = [
-    (b) => b.genre === simpleState.genre && b.theme === simpleState.theme && b.mood === simpleState.mood && b.length === simpleState.length,
-    (b) => b.genre === simpleState.genre && b.theme === simpleState.theme && b.mood === simpleState.mood,
-    (b) => b.genre === simpleState.genre && b.theme === simpleState.theme,
-    (b) => b.genre === simpleState.genre,
-    () => true
-  ];
-
-  let candidates = [];
-  for (const filterFn of filters) {
-    candidates = SIMPLE_BOOKS.filter((b) => {
-      const key = `${b.title.toLowerCase()}|${b.author.toLowerCase()}`;
-      return filterFn(b) && !seenKeys.has(key);
-    });
-    if (candidates.length > 0) break;
-  }
-
-  if (candidates.length === 0) {
-    $("#simple-loading-overlay").classList.add("hidden");
+  const book = findBook(picks, simpleState.seenBookIds, true);
+  if (!book) {
+    $("#simple-no-match-text").textContent = noMatchText(simpleState.seenBookIds);
     simpleGoToStep("simple-no-match");
     return;
   }
 
-  // Pick a random book
-  const book = candidates[Math.floor(Math.random() * candidates.length)];
-  simpleState.seenBookIds.push(`${book.title.toLowerCase()}|${book.author.toLowerCase()}`);
+  simpleState.seenBookIds.push(bookKey(book));
 
-  // Fetch cover and details from Google Books API
-  const apiData = await simpleBookLookup(book);
-
-  // Display result
-  simpleDisplayResult(book, apiData);
-
+  $("#simple-loading-overlay").classList.remove("hidden");
+  const details = await lookupBook(book);
+  renderResult("simple-", book, picks, details);
+  renderTrackButtons($("#simple-track-actions"), book, details?.thumbnail || "");
   $("#simple-loading-overlay").classList.add("hidden");
   simpleGoToStep("simple-result");
-}
-
-async function simpleBookLookup(book) {
-  try {
-    // Try ISBN lookup first
-    let url = `${CONFIG.GOOGLE_BOOKS_API_URL}?q=isbn:${book.isbn}&key=${CONFIG.GOOGLE_BOOKS_API_KEY}`;
-    let response = await fetch(url);
-    let data = await response.json();
-
-    if (data.items && data.items.length > 0) {
-      return parseGoogleBookResult(data.items[0]);
-    }
-
-    // Fallback: title + author search
-    const query = `intitle:${encodeURIComponent(book.title)}+inauthor:${encodeURIComponent(book.author)}`;
-    url = `${CONFIG.GOOGLE_BOOKS_API_URL}?q=${query}&maxResults=1&key=${CONFIG.GOOGLE_BOOKS_API_KEY}`;
-    response = await fetch(url);
-    data = await response.json();
-
-    if (data.items && data.items.length > 0) {
-      return parseGoogleBookResult(data.items[0]);
-    }
-  } catch (e) {
-    console.warn("[BookBrew Simple] API lookup failed:", e);
-  }
-  return null;
-}
-
-function simpleDisplayResult(localBook, apiData) {
-  const coverImg = $("#simple-result-cover-img");
-  coverImg.src = apiData?.thumbnail || "img/placeholder.svg";
-  coverImg.alt = `Cover of ${localBook.title} by ${localBook.author}`;
-  coverImg.onerror = () => { coverImg.src = "img/placeholder.svg"; };
-
-  $("#simple-result-title").textContent = localBook.title;
-  $("#simple-result-author").textContent = `by ${localBook.author}`;
-
-  // Star rating
-  const ratingEl = $("#simple-result-rating");
-  const rating = apiData?.averageRating || 0;
-  if (rating) {
-    const stars = renderStars(rating);
-    const isbn = apiData?.isbn10 || "";
-    const reviewsUrl = isbn
-      ? `https://www.amazon.com/dp/${isbn}#customerReviews`
-      : `https://www.amazon.com/s?k=${encodeURIComponent(localBook.title + " " + localBook.author)}`;
-    ratingEl.innerHTML = `<a href="${reviewsUrl}" class="reviews-link" target="_blank" rel="noopener noreferrer">Reviews</a>: <span class="result-stars">${stars}</span> <span class="rating-value">${rating.toFixed(1)}</span>`;
-  } else {
-    ratingEl.innerHTML = "";
-  }
-
-  // Description
-  const desc = apiData?.description || "No description available.";
-  const plainDesc = desc.replace(/<[^>]*>/g, "");
-  $("#simple-result-description").textContent = plainDesc.length > 500
-    ? plainDesc.slice(0, 500) + "..."
-    : plainDesc;
-
-  // Maturity badge — local flag + API assessment
-  const maturityBadge = $("#simple-result-maturity");
-  let isMature = localBook.mature;
-  let maturityReason = localBook.mature ? "Flagged as mature content" : "No mature content detected";
-
-  if (apiData) {
-    const apiMaturity = assessMaturity(apiData);
-    if (apiMaturity.isMature) {
-      isMature = true;
-      maturityReason = apiMaturity.reason;
-    }
-  }
-
-  maturityBadge.className = `maturity-badge ${isMature ? "mature" : "not-mature"}`;
-  maturityBadge.textContent = isMature ? "Mature" : "Not Mature";
-  maturityBadge.title = maturityReason;
-
-  // Amazon link
-  const isbn10 = apiData?.isbn10 || "";
-  $("#simple-result-amazon-link").href = isbn10
-    ? `https://www.amazon.com/dp/${isbn10}`
-    : `https://www.amazon.com/s?k=${encodeURIComponent(localBook.title + " " + localBook.author)}`;
-
-  // Google Books link
-  if (apiData?.id) {
-    $("#simple-result-google-link").href = `https://books.google.com/books?id=${apiData.id}`;
-    $("#simple-result-google-link").style.display = "";
-  } else {
-    $("#simple-result-google-link").href = `https://books.google.com/books?q=${encodeURIComponent(localBook.title + " " + localBook.author)}`;
-  }
-
-  // Track buttons
-  const trackBook = { title: localBook.title, author: localBook.author, coverUrl: apiData?.thumbnail || "" };
-  const trackEl = $("#simple-track-actions");
-  trackEl.innerHTML = "";
-  const label = document.createElement("span");
-  label.className = "track-label";
-  label.textContent = "Add to shelf:";
-  const readingBtn = document.createElement("button");
-  readingBtn.className = "btn-track";
-  readingBtn.textContent = "I'm Reading This";
-  readingBtn.addEventListener("click", () => setCurrentlyReading(trackBook));
-  const doneBtn = document.createElement("button");
-  doneBtn.className = "btn-track";
-  doneBtn.textContent = "Mark as Read";
-  doneBtn.addEventListener("click", () => addToReadLog(trackBook));
-  trackEl.appendChild(label);
-  trackEl.appendChild(readingBtn);
-  trackEl.appendChild(doneBtn);
 }
 
 // ===================================
