@@ -161,12 +161,9 @@ function selectOption(category, value) {
 // ===================================
 // Maturity Assessment
 // ===================================
-const MATURE_KEYWORDS = [
-  "explicit", "erotic", "erotica", "sexual", "graphic violence", "gore",
-  "torture", "rape", "drug use", "drug abuse", "addiction",
-  "profanity", "vulgar", "disturbing", "brutality", "18+",
-  "adult content", "mature content", "graphic sex", "pornographic"
-];
+// Whole words only: "grapes", "bisexual" or "therapeutic" say nothing about maturity
+const MATURE_WORDS = /\b(explicit|erotic|erotica|sexual|sexually|graphic violence|gore|torture|rape|raped|drug use|drug abuse|addiction|profanity|vulgar|disturbing|brutality|adult content|mature content|graphic sex|pornographic)\b|\b18\+/;
+const MATURE_CATEGORIES = /\b(erotica|true crime|adult)\b/;
 
 function assessMaturity(book) {
   // 1. Check Google Books maturity rating
@@ -174,23 +171,20 @@ function assessMaturity(book) {
     return { isMature: true, reason: "Rated mature by publisher" };
   }
 
-  // 2. Scan description for mature keywords
-  const descLower = (book.description || "").toLowerCase();
-  const categoriesLower = (book.categories || []).join(" ").toLowerCase();
-  const combined = `${descLower} ${categoriesLower}`;
+  // "Young Adult" is a teen category, not an adult one
+  const description = (book.description || "").toLowerCase();
+  const categories = (book.categories || []).join(" ").toLowerCase().replace(/young adult/g, "");
 
-  for (const keyword of MATURE_KEYWORDS) {
-    if (combined.includes(keyword)) {
-      return { isMature: true, reason: `Contains mature themes (${keyword})` };
-    }
+  // 2. Scan description for mature keywords
+  const word = `${description} ${categories}`.match(MATURE_WORDS);
+  if (word) {
+    return { isMature: true, reason: `Contains mature themes (${word[0]})` };
   }
 
   // 3. Check categories for mature-oriented genres
-  const matureCategories = ["erotica", "true crime", "adult"];
-  for (const cat of matureCategories) {
-    if (categoriesLower.includes(cat)) {
-      return { isMature: true, reason: `Categorized as ${cat}` };
-    }
+  const category = categories.match(MATURE_CATEGORIES);
+  if (category) {
+    return { isMature: true, reason: `Categorized as ${category[0]}` };
   }
 
   return { isMature: false, reason: "No mature content detected" };
