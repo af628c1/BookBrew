@@ -429,6 +429,38 @@ h2 {
 }
 
 /* ===================================
+   Match Facts (format, pages, tags)
+   =================================== */
+.result-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin-bottom: 14px;
+}
+
+.result-facts li {
+  padding: 4px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  background: var(--card-bg);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+}
+
+.result-note {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.result-note:empty {
+  display: none;
+}
+
+/* ===================================
    Star Rating
    =================================== */
 .result-rating {
@@ -607,6 +639,10 @@ h2 {
   color: var(--text-muted);
 }
 
+.maturity-badge.hidden {
+  display: none;
+}
+
 /* ===================================
    Type / Format Selection grids
    =================================== */
@@ -677,6 +713,17 @@ h2 {
   text-decoration-color: var(--text);
 }
 
+.data-credit {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 40px;
+}
+
+.data-credit a {
+  color: inherit;
+}
+
 /* ===================================
    Responsive
    =================================== */
@@ -704,7 +751,8 @@ h2 {
     text-align: center;
   }
 
-  .result-links {
+  .result-links,
+  .result-facts {
     justify-content: center;
   }
 
